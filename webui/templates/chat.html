@@ -1,0 +1,29 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Inventory Chatbot</title>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <link rel="stylesheet" href="/static/chat.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Inventory Chatbot</h1>
+    <div id="chat-window"></div>
+    <form id="chat-form" hx-post="/chat" hx-trigger="submit" hx-target="#chat-window" hx-swap="beforeend">
+      <input type="text" name="message" id="message" placeholder="Ask me about products, suppliers, orders..." autocomplete="off">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+
+  <template id="msg-user">
+    <div class="msg user"><span class="role">You</span><div class="bubble"></div></div>
+  </template>
+  <template id="msg-bot">
+    <div class="msg bot"><span class="role">Bot</span><div class="bubble"></div></div>
+  </template>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>

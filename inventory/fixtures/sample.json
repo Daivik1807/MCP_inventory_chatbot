@@ -1,0 +1,110 @@
+[
+  {
+    "model": "inventory.supplier",
+    "pk": 1,
+    "fields": {
+      "name": "Contoso",
+      "contact_email": "sales@contoso.test"
+    }
+  },
+  {
+    "model": "inventory.supplier",
+    "pk": 2,
+    "fields": {
+      "name": "Fabrikam",
+      "contact_email": "hello@fabrikam.test"
+    }
+  },
+  {
+    "model": "inventory.product",
+    "pk": 1,
+    "fields": {
+      "name": "Widget A",
+      "sku": "WID-A",
+      "quantity": 25,
+      "price": "9.99",
+      "supplier": 1
+    }
+  },
+  {
+    "model": "inventory.product",
+    "pk": 2,
+    "fields": {
+      "name": "Widget B",
+      "sku": "WID-B",
+      "quantity": 5,
+      "price": "14.50",
+      "supplier": 1
+    }
+  },
+  {
+    "model": "inventory.product",
+    "pk": 3,
+    "fields": {
+      "name": "Gadget X",
+      "sku": "GAD-X",
+      "quantity": 2,
+      "price": "49.95",
+      "supplier": 2
+    }
+  },
+  {
+    "model": "inventory.product",
+    "pk": 4,
+    "fields": {
+      "name": "Gadget Y",
+      "sku": "GAD-Y",
+      "quantity": 50,
+      "price": "29.00",
+      "supplier": 2
+    }
+  },
+  {
+    "model": "inventory.order",
+    "pk": 1,
+    "fields": {
+      "order_number": "SO-1001",
+      "order_date": "2025-01-15",
+      "supplier": 1
+    }
+  },
+  {
+    "model": "inventory.order",
+    "pk": 2,
+    "fields": {
+      "order_number": "SO-1002",
+      "order_date": "2025-03-22",
+      "supplier": 2
+    }
+  },
+  {
+    "model": "inventory.orderitem",
+    "pk": 1,
+    "fields": {
+      "order": 1,
+      "product": 1,
+      "quantity": 10,
+      "unit_price": "9.50"
+    }
+  },
+  {
+    "model": "inventory.orderitem",
+    "pk": 2,
+    "fields": {
+      "order": 1,
+      "product": 2,
+      "quantity": 3,
+      "unit_price": "14.00"
+    }
+  },
+  {
+    "model": "inventory.orderitem",
+    "pk": 3,
+    "fields": {
+      "order": 2,
+      "product": 3,
+      "quantity": 1,
+      "unit_price": "49.95"
+    }
+  }
+]

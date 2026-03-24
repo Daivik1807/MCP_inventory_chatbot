@@ -1,0 +1,14 @@
+
+Django>=5.0,<6.0
+anthropic>=0.40.0
+python-dateutil>=2.9
+# MCP SDK
+mcp>=1.0.0
+# Optional NLP assist
+transformers>=4.40.0
+sentencepiece>=0.1.99
+accelerate>=0.33.0
+# Torch is optional; Transformers may fall back to CPU. If needed:
+# torch>=2.2.0
+# htmx is a browser JS library, not a Python package, so it should be loaded from CDN/static files, not via pip.
+django-cors-headers>=4.0
