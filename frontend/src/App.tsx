@@ -1,13 +1,16 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { marked } from 'marked'
 import { ChatMessage } from './ChatMessage.tsx'
 import type { Message } from './ChatMessage.tsx'
-import { sendMessage } from './api.ts'
+import { sendMessage, getChatHistory } from './api.ts'
 import { responseToDisplayHtml } from './formatResponse.ts'
 import { LeftPanel } from './LeftPanel.tsx'
 import { LoginPage } from './LoginPage.tsx'
 import { CrudPanel } from './CrudPanel.tsx'
 import { useAuth } from './AuthContext.tsx'
 import './App.css'
+
+marked.setOptions({ async: false })
 
 const MIN_PANEL = 220
 const MAX_PANEL = 520
@@ -29,6 +32,22 @@ export default function App() {
   const dragging = useRef(false)
   const bodyRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
+
+  // Load chat history when the user logs in
+  useEffect(() => {
+    if (auth.status !== 'authenticated') return
+    getChatHistory().then((msgs) => {
+      if (msgs.length === 0) return
+      const loaded: Message[] = msgs.map((m) => {
+        if (m.role === 'user') {
+          return { role: 'user', text: m.content }
+        }
+        const html = `<div class="answer">${marked.parse(m.content) as string}</div>`
+        return { role: 'bot', status: 'streaming', html }
+      })
+      setMessages(loaded)
+    })
+  }, [auth.status])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })

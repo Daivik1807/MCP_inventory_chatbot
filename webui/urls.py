@@ -1,10 +1,11 @@
 from django.urls import path
 from .views import (
-    chat_view, chat_event, stats_view,
+    chat_view, chat_event, chat_history_view, stats_view,
     auth_me, auth_login, auth_logout, auth_register,
     products_list, product_detail,
     suppliers_list, supplier_detail,
     orders_list, order_detail,
+    users_list, user_detail,
 )
 
 urlpatterns = [
@@ -22,6 +23,9 @@ urlpatterns = [
     path('api/auth/logout', auth_logout, name='auth_logout'),
     path('api/auth/register', auth_register, name='auth_register'),
 
+    # Chat history
+    path('api/chat/history', chat_history_view, name='chat_history'),
+
     # CRUD — Products
     path('api/products', products_list, name='products_list'),
     path('api/products/<int:pk>', product_detail, name='product_detail'),
@@ -33,4 +37,8 @@ urlpatterns = [
     # CRUD — Orders
     path('api/orders', orders_list, name='orders_list'),
     path('api/orders/<int:pk>', order_detail, name='order_detail'),
+
+    # User management (admin only)
+    path('api/admin/users', users_list, name='users_list'),
+    path('api/admin/users/<int:user_id>', user_detail, name='user_detail'),
 ]

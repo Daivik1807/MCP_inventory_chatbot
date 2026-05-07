@@ -989,3 +989,46 @@ html, body, #root {
   color: #484f58;
   cursor: not-allowed;
 }
+
+
+/* ── User management styles ─────────────────────────────────── */
+.role-admin {
+  background: #1f6feb22;
+  color: #58a6ff;
+  border: 1px solid #1f6feb55;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.role-user {
+  background: #2ea04322;
+  color: #3fb950;
+  border: 1px solid #2ea04355;
+  border-radius: 4px;
+  padding: 1px 7px;
+  font-size: 12px;
+}
+
+/* ── Chat history modal ─────────────────────────────────────── */
+.chat-history-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.history-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.history-msg-user { background: #1f2937; border-left: 3px solid #1f6feb; }
+.history-msg-assistant { background: #161b22; border-left: 3px solid #3fb950; }
+.history-role { font-size: 11px; font-weight: 700; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
+.history-content { color: #c9d1d9; line-height: 1.5; }
+.history-time { font-size: 11px; color: #484f58; margin-top: 2px; }

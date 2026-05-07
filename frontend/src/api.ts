@@ -18,6 +18,12 @@ export type ChatError = {
 
 export type ChatResponse = ChatSuccess | ChatError
 
+export type HistoryMessage = {
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: string
+}
+
 export async function sendMessage(message: string): Promise<ChatResponse> {
   const res = await fetch(CHAT_URL, {
     method: 'POST',
@@ -30,4 +36,11 @@ export async function sendMessage(message: string): Promise<ChatResponse> {
     return { ok: false, error: text || `HTTP ${res.status}` }
   }
   return res.json() as Promise<ChatResponse>
+}
+
+export async function getChatHistory(): Promise<HistoryMessage[]> {
+  const res = await fetch('/api/chat/history', { credentials: 'include' })
+  if (!res.ok) return []
+  const data = await res.json()
+  return (data.messages ?? []) as HistoryMessage[]
 }

@@ -15,7 +15,7 @@ type Order = {
   supplier__id: number; supplier__name: string
 }
 
-type Tab = 'products' | 'suppliers' | 'orders'
+type Tab = 'products' | 'suppliers' | 'orders' | 'users'
 
 // ── Small helpers ─────────────────────────────────────────────────────────────
 
@@ -325,6 +325,124 @@ function OrdersTab({ suppliers }: { suppliers: Supplier[] }) {
   )
 }
 
+// ── Users table (admin only) ──────────────────────────────────────────────────
+
+type UserRow = {
+  id: number; username: string; is_admin: boolean
+  date_joined: string | null; message_count: number; last_active: string | null
+}
+
+type ChatHistoryMessage = { role: string; content: string; timestamp: string }
+
+function UsersTab() {
+  const [rows, setRows] = useState<UserRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [modal, setModal] = useState<'add' | { user: UserRow } | null>(null)
+  const [form, setForm] = useState({ username: '', password: '', is_admin: false })
+  const [err, setErr] = useState('')
+  const [chatModal, setChatModal] = useState<{ username: string; messages: ChatHistoryMessage[] } | null>(null)
+
+  function refresh() {
+    setLoading(true)
+    apiFetch('/api/admin/users').then((d) => { setRows(d.data ?? []); setLoading(false) })
+  }
+
+  useEffect(refresh, [])
+
+  async function save() {
+    const res = await apiJSON('POST', '/api/admin/users', form)
+    if (res.ok) { setModal(null); refresh() } else setErr(res.error)
+  }
+
+  async function remove(user: UserRow) {
+    if (!confirm(`Delete user "${user.username}"? This also deletes their chat history.`)) return
+    const res = await apiJSON('DELETE', `/api/admin/users/${user.id}`, {})
+    if (res.ok) refresh(); else alert(res.error)
+  }
+
+  async function viewChat(user: UserRow) {
+    const res = await apiFetch(`/api/admin/users/${user.id}`)
+    setChatModal({ username: user.username, messages: res.messages ?? [] })
+  }
+
+  return (
+    <div className="crud-section">
+      <div className="crud-toolbar">
+        <span className="crud-count">{rows.length} users</span>
+        <button className="btn-add" onClick={() => { setForm({ username: '', password: '', is_admin: false }); setErr(''); setModal('add') }}>
+          + Add User
+        </button>
+      </div>
+
+      {loading ? <div className="crud-loading">Loading…</div> : (
+        <div className="table-wrap">
+          <table className="crud-table">
+            <thead><tr>
+              <th>Username</th><th>Role</th><th>Messages</th><th>Last Active</th><th>Joined</th><th></th>
+            </tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{r.username}</td>
+                  <td><span className={r.is_admin ? 'role-admin' : 'role-user'}>{r.is_admin ? 'Admin' : 'User'}</span></td>
+                  <td>{r.message_count}</td>
+                  <td>{r.last_active ? new Date(r.last_active).toLocaleString() : <span className="dim">—</span>}</td>
+                  <td>{r.date_joined ? new Date(r.date_joined).toLocaleDateString() : <span className="dim">—</span>}</td>
+                  <td className="td-actions">
+                    <button className="btn-edit" onClick={() => viewChat(r)}>Chat</button>
+                    <button className="btn-del" onClick={() => remove(r)}>Del</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {modal === 'add' && (
+        <Modal title="Add User" onClose={() => setModal(null)}>
+          <div className="form-field">
+            <label>Username</label>
+            <input type="text" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
+          </div>
+          <div className="form-field">
+            <label>Password</label>
+            <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          </div>
+          <div className="form-field">
+            <label>
+              <input type="checkbox" checked={form.is_admin} onChange={(e) => setForm({ ...form, is_admin: e.target.checked })} />
+              {' '}Admin
+            </label>
+          </div>
+          {err && <div className="form-error">{err}</div>}
+          <div className="modal-footer">
+            <button className="btn-cancel" onClick={() => setModal(null)}>Cancel</button>
+            <button className="btn-save" onClick={save}>Create</button>
+          </div>
+        </Modal>
+      )}
+
+      {chatModal && (
+        <Modal title={`Chat history — ${chatModal.username}`} onClose={() => setChatModal(null)}>
+          <div className="chat-history-modal">
+            {chatModal.messages.length === 0
+              ? <div className="dim">No messages yet.</div>
+              : chatModal.messages.map((m, i) => (
+                <div key={i} className={`history-msg history-msg-${m.role}`}>
+                  <span className="history-role">{m.role === 'user' ? 'User' : 'Bot'}</span>
+                  <span className="history-content">{m.content}</span>
+                  <span className="history-time">{new Date(m.timestamp).toLocaleString()}</span>
+                </div>
+              ))
+            }
+          </div>
+        </Modal>
+      )}
+    </div>
+  )
+}
+
 // ── Main CrudPanel export ─────────────────────────────────────────────────────
 
 export function CrudPanel() {
@@ -340,7 +458,7 @@ export function CrudPanel() {
   return (
     <div className="crud-panel">
       <div className="crud-tabs">
-        {(['products', 'suppliers', 'orders'] as Tab[]).map((t) => (
+        {(['products', 'suppliers', 'orders', 'users'] as Tab[]).map((t) => (
           <button key={t} className={`crud-tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
             {t.charAt(0).toUpperCase() + t.slice(1)}
           </button>
@@ -351,6 +469,7 @@ export function CrudPanel() {
         {tab === 'products' && <ProductsTab suppliers={suppliers} />}
         {tab === 'suppliers' && <SuppliersTab onRefresh={refreshSuppliers} />}
         {tab === 'orders' && <OrdersTab suppliers={suppliers} />}
+        {tab === 'users' && <UsersTab />}
       </div>
     </div>
   )

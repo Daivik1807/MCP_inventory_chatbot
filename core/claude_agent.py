@@ -96,19 +96,28 @@ SYSTEM_PROMPT = (
 )
 
 
-def run_claude_agent(text: str) -> Dict[str, Any]:
+def run_claude_agent(text: str, history=None) -> Dict[str, Any]:
     """
     Send `text` to Claude with the inventory tools.
     Handles the tool-use agentic loop and returns a dict compatible with
     the existing chat view response format:
       {ok, answer, tool, args, result}
+
+    `history` is an optional list of ChatMessage model instances representing
+    prior turns (up to 49 messages). They are prepended so Claude has context.
     """
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
         raise EnvironmentError("ANTHROPIC_API_KEY environment variable is not set.")
 
     client = anthropic.Anthropic(api_key=api_key)
-    messages = [{"role": "user", "content": text}]
+
+    # Build message list from prior history then append the current user message
+    messages: list[Dict[str, Any]] = []
+    if history:
+        for msg in history:
+            messages.append({"role": msg.role, "content": msg.content})
+    messages.append({"role": "user", "content": text})
 
     last_tool = None
     last_args = {}
